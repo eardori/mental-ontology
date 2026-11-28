@@ -370,7 +370,8 @@ def brief_person(db, corpus, name, me, registry):
         MARK = {"공개": "", "사적": "△ ", "언급금지": "⛔ "}
         for p in personal[-6:]:
             if isinstance(p, dict):
-                L.append(f"- {MARK.get(p.get('use', ''), '')}({p.get('date','')}) {p.get('note','')}")
+                src = f" · {p['by']}" if p.get("by") else ""
+                L.append(f"- {MARK.get(p.get('use', ''), '')}({p.get('date','')}) {p.get('note','')}{src}")
             else:
                 L.append(f"- {p}")
         L.append("> △/⛔ 는 내가 먼저 꺼내지 않는다 — 상대가 말할 때만 반응.")

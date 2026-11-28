@@ -15,7 +15,7 @@ regeneration:
 
 Registry fields used (all optional, see corpus-structure.md):
   tier: core | acquaintance | contact   (default: core for registry entries)
-  first_met_context, intro_by, personal: ["...", {"date","note"}]
+  first_met_context, intro_by, personal: ["...", {"date","note","use","by"?,"source_id"?}]
 
 Dossiers are written for core + acquaintance. Contacts (auto-discovered from
 the DB, not in the registry) are listed in INDEX.md with promotion candidates
@@ -99,11 +99,12 @@ def dossier(name, entry, db, models_of, out_path):
         L.append("## 개인 맥락")
         USE = {"사적": "△사적 ", "언급금지": "⛔언급금지 "}
         flagged = False
-        for p in personal:
+        for p in sorted(personal, key=lambda x: x.get("date", "") if isinstance(x, dict) else "", reverse=True):
             if isinstance(p, dict):
                 mark = USE.get(p.get("use", ""), "")
                 flagged = flagged or bool(mark)
-                L.append(f"- {mark}({p.get('date', '')}) {p.get('note', '')}")
+                src = f" · {p['by']}" if p.get("by") else ""
+                L.append(f"- {mark}({p.get('date', '')}) {p.get('note', '')}{src}")
             else:
                 L.append(f"- {p}")
         if flagged:

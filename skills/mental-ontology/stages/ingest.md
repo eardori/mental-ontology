@@ -133,7 +133,7 @@ Goal: replace "Speaker 1/2" and misattributed labels with real names, learning o
 1. Load `_meta/speakers.json` — this is the **person registry**, not just an STT map: `[{name, role, org, aliases[], traits, meetings:[dates], tier, first_met_context, intro_by, personal[]}]`. Create if missing.
    - `tier`: `core` (deep mental-model analysis) / `acquaintance` (light dossier) / `contact` (name + meetings only). New confirmed speakers default to `acquaintance`; promote to `core` when the user starts asking about how they think.
    - `first_met_context` ("스타트업얼라이언스 행사에서"), `intro_by` (who introduced them) — capture when the transcript or the user reveals it; this is네트워커의 핵심 자산.
-   - `personal[]`: dated personal-context notes (`{"date","note"}`) — see the privacy policy below for when to record these.
+   - `personal[]`: dated personal-context notes (`{"date","note","use","by"?,"source_id"?}`) — `by` = who relayed it when it is second-hand ("정우진 전언"); `source_id` = the meeting it came from. See the privacy policy below for when to record these.
 2. For each distinct speaker label in the transcript, infer candidates from:
    - **the calendar attendee list, when the meeting matched one (Stage 1b) — this is
      ground truth, not a guess.** 2인 일정에서 화자가 2명이면 매핑은 사실상 결정된다;
@@ -229,6 +229,12 @@ Goal: replace "Speaker 1/2" and misattributed labels with real names, learning o
 5. **Relationship capture per meeting** (cheap, at ingest time — don't wait for Stage 6):
    - **New people** appearing in the meeting → add to the registry as `contact` (name + meeting date); if the meeting shows how they connect ("○○님 소개로"), record `intro_by`/`first_met_context` and consider a `network[]` entry (kind=소개) in objects.json.
    - **Personal context** worth remembering (가족·관심사·근황 — per the privacy policy) → append to that person's `personal[]` with the meeting date **and a usability tag** `use: 공개|사적|언급금지` (공개 = they said it openly/repeatedly; 사적 = mentioned once in a private aside; 언급금지 = knowing it would feel invasive — react only if THEY bring it up). Dossiers render △/⛔ markers from this — it's what keeps a briefing from turning into a creepy reveal.
+   - **When `personal_context: record`** (relationship-tool mode — the small details of each person's situation are the point):
+     1. **Never cut personal stretches out of the transcript body.** Health, family and life-update small talk stay in. Cutting is only for hallucinated or failed-transcription stretches.
+     2. **Summarize them too.** Don't write "개인사라 뺐다" — say who is going through what, concretely (when · what · how).
+     3. **End the summary with a `## 사람·근황 (기억할 것)` table** — 사람 · 근황·상황 · 표시(공개 / △사적 / ⛔언급금지). Second-hand news goes in too, with its source ("이서연 전언").
+     4. On finalize, copy each row into that person's `personal[]` (`{date, note, use, by?, source_id}`) — register new people first. The owner's own situation counts as well.
+     5. Mental health, family conflict and money trouble default to ⛔언급금지. Record what was said — no diagnosis, no character judgment, no guessing.
    - After saving, give the user a 3-line digest: 새 인물 / 새 관계 신호 / 기억할 개인 맥락.
 6. **Batch processing**: for many recordings, fan out with parallel subagents (cheapest capable model), one recording per agent, each following stages 1→4. Speaker questions (Stage 3) must run in the main conversation — collect unknown speakers from subagent results, ask the user once, then patch the files.
 

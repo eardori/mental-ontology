@@ -68,7 +68,8 @@ SPEAKERS = [
     {"name": "정우진", "role": "CEO", "org": "Acme",
      "aliases": ["우진님", "James(정우진)"], "traits": "", "meetings": [],
      "personal": [{"date": "2026-05-20", "note": "10월 마라톤 준비 중", "use": "사적"},
-                  {"date": "2026-05-21", "note": "가족 건강 이슈 언급", "use": "언급금지"}]},
+                  {"date": "2026-05-21", "note": "가족 건강 이슈 언급", "use": "언급금지"},
+                  {"date": "2026-05-22", "note": "허리 부상으로 물리치료 중", "use": "공개", "by": "이서연 전언"}]},
     {"name": "이서연", "role": "CPO", "org": "Acme", "aliases": ["서연님"],
      "traits": "", "meetings": [], "relationship": "팀원",
      "team": "제품본부", "manager": "정우진"},
@@ -280,6 +281,9 @@ def test_dossiers(tmp):
           "오픈 루프" in t and "번들 기능 스펙 초안" in t, t[:600])
     check("personal-context usability tags rendered (⛔ + caution)",
           "⛔언급금지" in t and "먼저 꺼낼 때만" in t, "")
+    check("personal context shows newest first and who relayed it (record mode)",
+          "허리 부상으로 물리치료 중 · 이서연 전언" in t
+          and t.index("허리 부상") < t.index("10월 마라톤"), "")
     dp.write_text(t.replace(
         "(여기에 자유롭게 메모하세요 — 도시에를 다시 생성해도 이 섹션은 보존됩니다)",
         "마라톤 완주 축하 문자 보낼 것"), encoding="utf-8")
